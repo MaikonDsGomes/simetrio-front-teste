@@ -1,5 +1,18 @@
 # Simetrio Capital — painel de coletas
 
+## Baixar os projetos
+
+No PowerShell, instale Git e execute os comandos abaixo. Para repositórios privados, use uma conta com acesso no GitHub.
+
+```powershell
+New-Item -ItemType Directory -Force C:\projetos | Out-Null
+Set-Location C:\projetos
+git clone https://github.com/MaikonDsGomes/simetrio-teste.git simetrio-teste-tecnico
+git clone https://github.com/MaikonDsGomes/simetrio-front-teste.git simetrio-front-teste
+```
+
+O [manual completo de instalação](https://github.com/MaikonDsGomes/simetrio-teste/blob/main/docs/INSTALACAO_LOCAL.md) inclui o backend sem interface e a configuração do painel. Crie os arquivos `.env` localmente conforme o manual.
+
 Frontend React, Vite e TypeScript integrado à API FastAPI do repositório `simetrio-teste-tecnico`.
 
 ## Executar localmente
