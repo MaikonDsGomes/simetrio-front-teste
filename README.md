@@ -1,61 +1,35 @@
 # Simetrio Capital — painel de coletas
 
-Protótipo responsivo para acompanhar coletas demonstrativas de imóveis em leilões judiciais. O projeto usa React, Vite e TypeScript, sem backend, autenticação ou conexão externa.
+Frontend React, Vite e TypeScript integrado à API FastAPI do repositório `simetrio-teste-tecnico`.
 
-## Pré-requisitos
+## Executar localmente
 
-- Node.js 20.19 ou superior (ou 22.12 ou superior)
-- npm (incluído com o Node.js)
+1. Prepare o backend conforme [a execução local com Docker](../simetrio-teste-tecnico/docs/EXECUCAO_LOCAL_DOCKER.md): MySQL na porta 3307, Redis, migração Alembic, API e worker. Confirme `http://127.0.0.1:8000/health/ready`. Esse fluxo preserva o MySQL do Windows que já ocupa a porta 3306.
+2. Registre o aplicativo Microsoft Entra e configure `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, URI de callback e consentimentos no backend. A API exige uma conta Microsoft conectada para iniciar coletas.
+3. No frontend, copie `.env.example` para `.env.local` e ajuste somente a URL pública:
 
-## Instalação e execução
+   ```dotenv
+   VITE_API_BASE_URL=http://localhost:8000
+   ```
 
-```bash
-npm install
-npm run dev
-```
+4. Execute `npm ci` e `npm run dev`. Abra o endereço exibido pelo Vite, normalmente `http://localhost:5173`. Essa origem deve constar em `API_CORS_ORIGINS` no backend.
 
-O Vite informará o endereço local da aplicação (normalmente `http://localhost:5173`). O botão **Entrar na demonstração** abre o painel sem solicitar credenciais. A opção **Sair** retorna à tela de login.
+O login usa conta local da API. O cadastro na tela depende de `API_PUBLIC_REGISTRATION=true`; em ambientes fechados, desabilite o cadastro público no backend e forneça contas previamente criadas. Os tokens ficam apenas na memória da aba. Recarregar a página exige novo login.
 
-## Build de produção
+## Fluxos integrados
+
+- Login, cadastro, refresh rotativo e logout.
+- Estado, conexão OAuth e desconexão da conta Microsoft. O callback abre na janela Microsoft; depois de concluí-lo, use **Atualizar status** na tela da conta.
+- Histórico paginado, detalhe e atualização periódica de execuções ativas.
+- Nova coleta com `Idempotency-Key`, estado enfileirado e tratamento de erros da API.
+- Imóveis com filtros e paginação; mínimo da última praça é apresentado como fornecido pela API.
+- Links privados da pasta e dos artefatos no OneDrive, estado de e-mail e retomada de entrega em execuções parciais ou com falha.
+
+O navegador recebe apenas `VITE_API_BASE_URL`. Chaves do Microsoft Graph, Gemini, Apify, banco e JWT pertencem ao `.env` ou secret manager do backend. Consulte [o plano de integração](docs/PLANO_INTEGRACAO_FRONT_BACK.md) para o mapa de contratos e as configurações pendentes.
+
+## Build
 
 ```bash
 npm run build
 npm run preview
 ```
-
-Os arquivos de produção são gerados em `dist/`.
-
-## Telas incluídas
-
-- Login de demonstração e saída do painel.
-- Visão geral com indicadores e execuções recentes.
-- Histórico de execuções e detalhes com abas de resumo, imóveis e arquivos/entrega.
-- Modal para iniciar uma coleta local demonstrativa.
-- Estado da conta Microsoft sem autenticação ou integração com OneDrive.
-
-As ações e os registros são locais e demonstrativos. Iniciar uma coleta cria um registro na memória do navegador; não executa processamento real nem gera ou entrega arquivos.
-
-## Estrutura
-
-```text
-src/
-  models/        Tipos de execução e imóvel
-  services/      Dados demonstrativos e configuração da URL base
-  App.tsx        Telas, navegação e interações do protótipo
-  main.tsx       Inicialização do React
-  styles.css     Tema, componentes e regras responsivas
-index.html
-vite.config.ts
-```
-
-## Integração futura com uma API Python
-
-O modelo de dados está separado da interface em `src/models/`, e a camada `src/services/` isola os dados demonstrativos da aplicação. Para preparar a URL da futura API, copie `.env.example` para `.env.local` e ajuste:
-
-```dotenv
-VITE_API_BASE_URL=http://localhost:8000
-```
-
-O Vite disponibiliza variáveis com prefixo `VITE_` no código do cliente; portanto, não coloque segredos nesse arquivo. A variável apenas registra a base URL neste protótipo: nenhum endpoint, contrato HTTP ou mecanismo de autenticação foi definido ou implementado. Ao integrar o backend, estabeleça o contrato da API separadamente e substitua os dados demonstrativos na camada de serviços.
-
-Em desenvolvimento, configure o CORS no backend Python para permitir a origem do Vite (por padrão, `http://localhost:5173`). Em produção, permita somente as origens reais do frontend e restrinja os métodos e cabeçalhos necessários.
